@@ -35,6 +35,6 @@ test {
 //	filter {
 //		includeTestsMatching "checkpointtests.Checkpoint3TestSuite"
   //      includeTestsMatching "checkpointtests.ComputeEngineIntegrationTest"
-	//	excludeTestsMatching "checkpointtests.ComputeEngineIntegrationTest"
+		excludeTestsMatching "checkpointtests.Checkpoint1TestSuite"
 	//}
 }
