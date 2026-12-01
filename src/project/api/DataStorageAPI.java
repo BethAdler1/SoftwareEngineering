@@ -8,6 +8,6 @@ public interface DataStorageAPI {
     DataStream readInputData(InputSource source);
 
     //Writes the computation results to the output destination
-    WriteResult writeOutputData(OutputDestination destination, DataStream data);
+    WriteResult writeOutputData(OutputDestination destination, FormattedOutput data);
   
 }

@@ -4,6 +4,7 @@ import project.api.DataStream;
 import project.api.InputSource;
 import project.api.OutputDestination;
 import project.api.WriteResult;
+import project.api.FormattedOutput;
 
 import java.util.List;
 
@@ -25,15 +26,25 @@ public class InMemoryDataStorage implements DataStorageAPI {
     }
 
     @Override
-    public WriteResult writeOutputData(OutputDestination destination, DataStream data) {
+    public WriteResult writeOutputData(OutputDestination destination, FormattedOutput data) {
         if (destination instanceof InMemoryOutputDestination) {
             InMemoryOutputDestination inMemoryDestination = (InMemoryOutputDestination) destination;
+
+            inMemoryDestination.getOutputLines().add(data.getContent());
             
-            for (Integer num : data.getData()) {
-                inMemoryDestination.getOutputLines().add(num.toString());
-            }
-            return new WriteResult(){};
+            return new WriteResult() {
+                @Override
+                public boolean isWriteSuccessful() {
+                    return true;
+                }
+            };
         }
-        return null;
+        
+        return new WriteResult() {
+            @Override
+            public boolean isWriteSuccessful() {
+                return false;
+            }
+        };
     }
 }
