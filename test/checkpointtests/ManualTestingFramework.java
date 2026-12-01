@@ -35,7 +35,7 @@ public class ManualTestingFramework {
         OutputDestination outputDestination = new FileOutputDestination(Path.of(OUTPUT));
 
         
-        DelimiterOptions commaDelimiter = new DelimiterOptions(':',';', false);
+        DelimiterOptions commaDelimiter = new DelimiterOptions(':',',', false);
 
         JobConfigResult result = networkEngine.configureJob(inputSource, outputDestination, commaDelimiter);
         System.out.println("Job completed. Success: " + (result != null && result.isSuccessful()));
