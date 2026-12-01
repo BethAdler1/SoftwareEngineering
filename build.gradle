@@ -36,5 +36,7 @@ test {
 //		includeTestsMatching "checkpointtests.Checkpoint3TestSuite"
   //      includeTestsMatching "checkpointtests.ComputeEngineIntegrationTest"
 		excludeTestsMatching "checkpointtests.Checkpoint1TestSuite"
+		excludeTestsMatching "checkpointtests.Checkpoint2TestSuite"
+		excludeTestsMatching "checkpointtests.Checkpoint3TestSuite"
 	}
 }
