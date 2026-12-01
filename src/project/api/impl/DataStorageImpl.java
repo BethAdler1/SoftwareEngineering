@@ -15,13 +15,15 @@ import project.api.FileOutputDestination;
 import project.api.InputSource;
 import project.api.OutputDestination;
 import project.api.WriteResult;
-
+//ProcessAPI implementation
 public class DataStorageImpl implements DataStorageAPI {
     
     @Override
     public DataStream readInputData(InputSource source) {
-        // IWill later read data from source and return a DataStream object
-// Check if the source is our file-based input source
+      
+  
+     
+
         if (source instanceof FileInputSource) {
             Path path = ((FileInputSource) source).getFilePath();
             try {

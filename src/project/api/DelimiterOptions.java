@@ -17,7 +17,6 @@ public class DelimiterOptions {
 
     // checks if the the default shold be used instead of custom
     public boolean isDefault() {
-        isDefault = isDefault ? true : isDefault;
         return isDefault;
     }
 }

@@ -36,18 +36,8 @@ public class ManualTestingFramework {
         InputSource inputSource = new FileInputSource(Path.of(INPUT));
         OutputDestination outputDestination = new FileOutputDestination(Path.of(OUTPUT));
 
-        // If DelimiterOptions is an interface/class, instantiate or mock/implement it as needed:
-        DelimiterOptions commaDelimiter = new DelimiterOptions() {
-        @Override
-        public char getDelimiter() {
-            return ',';
-        }
-
-        @Override
-        public boolean isDefault() {
-            return false;
-            }
-        };
+        
+        DelimiterOptions commaDelimiter = new DelimiterOptions(';', false);
 
         JobConfigResult result = networkEngine.configureJob(inputSource, outputDestination, commaDelimiter);
         System.out.println("Job completed. Success: " + (result != null && result.isSuccessful()));

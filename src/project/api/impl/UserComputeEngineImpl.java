@@ -14,7 +14,7 @@ import project.api.JobConfigResult;
 import project.api.OutputDestination;
 import project.api.UserComputeEngineAPI;
 import project.api.WriteResult;
-
+//network API implementation
 public class UserComputeEngineImpl implements UserComputeEngineAPI {
 
     private final DataStorageAPI dataStorageAPI;
@@ -25,27 +25,32 @@ public class UserComputeEngineImpl implements UserComputeEngineAPI {
         this.dataStorageAPI = dataStorageAPI;
         this.computationAPI = computationAPI;
     }
+
     @Override
     public JobConfigResult configureJob(InputSource source, OutputDestination destination, DelimiterOptions delimiters) {
-        //Request data storage to read input data from the source
+        
+        //Request processAPI (dataStorageAPI) to read input data from the source
         DataStream inputData = dataStorageAPI.readInputData(source);
 
         //Pass the input data stream to the computation component
-        //passing default config for now
+        //passing default config for now want to get rid of the config object and just pass the input data stream to the computation compent
         ComputationConfig config = null;
         ComputationResult computationResult = computationAPI.performComputation(inputData, config);
-        
-        final List<Integer> singleOutput = (computationResult != null)
-                ? Collections.singletonList((int) Math.round(computationResult.getResultValue() * 100.0))
-                : Collections.emptyList();
+        //computation will provide computationResult can use get method for both (collection of doubles aka the output of the computation, and the execution metric aka collection of integers aka input value )
+              
+        //map input data <"Integer delimiterOption(:) Double"> to ouput, into a collection of strings that can bez
+       
+        //collection of strings to be written to the output destination
+        List<String> outputData = Collections.emptyList();
+        //each input number has a corresponding output result, so we can iterate over the input data and map it to the output result
+        outputData = new ArrayList<>();
+        for (int i = 0; i < inputData.getData().size(); i ++) {
+            double result = computationResult.getResultValue();
+            long inputNum = computationResult.getExecutionMetric();
+            outputData.add(inputNum + (delimiters != null ? delimiters.getDelimiter() : ':') + result ).toString();
+        }
 
-        DataStream outputData = new DataStream() {
-            @Override
-            public List<Integer> getData() {
-                return singleOutput;
-            }
-        };
-        //Request data storage to write the output data stream to the destination
+        //Request data storage to write the output data to the destination
         WriteResult writeResult = dataStorageAPI.writeOutputData(destination, outputData);
         final boolean writeSucceeded = (writeResult != null) ? writeResult.isWriteSuccessful() : true;
         final boolean jobSucceeded = (computationResult != null) && writeSucceeded;

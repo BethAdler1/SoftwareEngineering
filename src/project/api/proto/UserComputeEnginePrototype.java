@@ -13,21 +13,13 @@ public class UserComputeEnginePrototype {
         //The prototype takes the API as its only parameter
         InputSource source = new InputSource() {};
         OutputDestination destination = new OutputDestination() {};
-        DelimiterOptions customDelimiters = new DelimiterOptions() {
-            @Override
-            public char getDelimiter() {
-                return ','; //mock custom delimiter
-            }
-            @Override
-            public boolean isDefault() {
-                return false; //indicating this is a custom delimiter set
-            }
-        };
+        DelimiterOptions customDelimiters = new DelimiterOptions(',',false);
 
         //user specifies the input source, output destination, and delimiter
         JobConfigResult customDel = api.configureJob(source, destination, customDelimiters);
 
         //allow the user to opt to use some default delimiter if they don't want to specify one
         JobConfigResult defaultDel = api.configureJobDefault(source, destination);
+        
     }
 }
