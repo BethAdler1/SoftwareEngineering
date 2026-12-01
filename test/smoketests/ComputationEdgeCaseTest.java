@@ -27,7 +27,7 @@ public class ComputationEdgeCaseTest {
         ComputationResult result = computationEngine.performComputation(emptyStream, mockConfig);
 
         assertNotNull(result, "ComputationResult should not be null for an empty stream.");
-        assertEquals(1_000_000L, result.getExecutionMetric(), "Should fall back to 1,000,000 trials.");
+        assertEquals(Integer.valueOf(1_000_000), result.getInputValue(), "Should fall back to 1,000,000 trials.");
         assertTrue(
                 result.getResultValue() >= 3.0 && result.getResultValue() <= 3.3,
                 "Estimated pi with 1,000,000 trials should be reasonably close to pi, got: " + result.getResultValue()

@@ -41,8 +41,8 @@ public class ComputationImpl implements ComputationAPI {
             }
 
             @Override
-            public long getExecutionMetric() {
-                return n; // Replace with actual execution time if needed
+            public Integer getInputValue() {
+                return n; 
             }
         };
     }

@@ -4,6 +4,6 @@ public interface ComputationResult {
     //the computed value
     double getResultValue();
 
-    //metadata about the execution
-    long getExecutionMetric();
+    //get the input value 
+    Integer getInputValue();
 }

@@ -1,4 +1,4 @@
-package project.api.proto;
+/*package project.api.proto;
 import project.annotations.ConceptualAPIPrototype;
 import project.api.ComputationAPI;
 import project.api.ComputationConfig;
@@ -17,3 +17,4 @@ public class ComputationPrototype {
         ComputationResult result = api.performComputation(mockDataStream, mockConfig);
     }
 }
+*/

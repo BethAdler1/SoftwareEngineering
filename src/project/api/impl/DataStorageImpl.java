@@ -6,8 +6,9 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.stream.Collectors;
 
+
+import project.api.FormattedOutput;
 import project.api.DataStorageAPI;
 import project.api.DataStream;
 import project.api.FileInputSource;
@@ -64,24 +65,19 @@ public class DataStorageImpl implements DataStorageAPI {
         };
     }
     @Override
-    public WriteResult writeOutputData(OutputDestination destination, DataStream data) {
+    public WriteResult writeOutputData(OutputDestination destination, FormattedOutput data) {
     boolean success = false;
 
         if (destination instanceof FileOutputDestination && data != null) {
             Path path = ((FileOutputDestination) destination).getFilePath();
-            List<Integer> values = data.getData();
-
-            // Convert integers to strings for file writing
-            List<String> lines = values.stream()
-                    .map(String::valueOf)
-                    .collect(Collectors.toList());
+          
 
             try {
                 // Ensure parent directories exist and write lines to file
                 if (path.getParent() != null) {
                     Files.createDirectories(path.getParent());
                 }
-                Files.write(path, lines);
+                Files.writeString(path, data.getContent());
                 success = true;
             } catch (IOException e) {
                 e.printStackTrace();

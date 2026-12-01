@@ -30,21 +30,15 @@ public class ManualTestingFramework {
         ComputationAPI computationEngine = new ComputationImpl();
         UserComputeEngineAPI networkEngine = new UserComputeEngineImpl(dataStorage, computationEngine);
         //
-        // 
-        // Run a computation with an input file of <root project dir>/manualTestInput.txt
-        // and an output of <root project dir>/manualTestOutput.txt, with a delimiter of ',' 
+
         InputSource inputSource = new FileInputSource(Path.of(INPUT));
         OutputDestination outputDestination = new FileOutputDestination(Path.of(OUTPUT));
 
         
-        DelimiterOptions commaDelimiter = new DelimiterOptions(';', false);
+        DelimiterOptions commaDelimiter = new DelimiterOptions(':',';', false);
 
         JobConfigResult result = networkEngine.configureJob(inputSource, outputDestination, commaDelimiter);
         System.out.println("Job completed. Success: " + (result != null && result.isSuccessful()));
         //
-        //
-        // Helpful hint: the working directory of this program is <root project dir>,
-        // so you can refer to the files just using the INPUT/OUTPUT constants. You do not 
-        // need to (and should not) actually create those files in your repo
     }
 }

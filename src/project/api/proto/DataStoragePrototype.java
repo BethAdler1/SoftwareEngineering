@@ -1,4 +1,4 @@
-package project.api.proto;
+/*package project.api.proto;
 import project.annotations.ProcessAPIPrototype;
 import project.api.DataStorageAPI;
 import project.api.DataStream;
@@ -25,3 +25,4 @@ public class DataStoragePrototype {
        
     }
 }
+*/

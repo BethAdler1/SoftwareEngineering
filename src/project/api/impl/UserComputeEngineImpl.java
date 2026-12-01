@@ -1,8 +1,7 @@
 package project.api.impl;
-
-import java.util.Collections;
 import java.util.List;
 
+import project.api.FormattedOutput;
 import project.api.ComputationAPI;
 import project.api.ComputationConfig;
 import project.api.ComputationResult;
@@ -30,39 +29,64 @@ public class UserComputeEngineImpl implements UserComputeEngineAPI {
     public JobConfigResult configureJob(InputSource source, OutputDestination destination, DelimiterOptions delimiters) {
         
         //Request processAPI (dataStorageAPI) to read input data from the source
+        //Read all input numbers
         DataStream inputData = dataStorageAPI.readInputData(source);
 
-        //Pass the input data stream to the computation component
-        //passing default config for now want to get rid of the config object and just pass the input data stream to the computation compent
+        //Determine delimiters
+        char pairDelimiter = (delimiters != null)
+               ? delimiters.getPairDelimiter() : ':';
+
+        char resultDelimiter = (delimiters != null)
+            ? delimiters.getResultDelimiter() : ',';
+
+        // Build formatted output
+        StringBuilder output = new StringBuilder();
+       if (inputData == null || inputData.getData() == null || inputData.getData().isEmpty()) {
+            return createJobResult(false);
+        } 
+        //process each input number independently
+        for (Integer inputNum : inputData.getData()) {
+            //datastream containing just this input
+            DataStream singleInput = new DataStream() {
+                @Override
+                public List<Integer> getData() {
+                    return List.of(inputNum);
+                }
+            };
+            //perform computationon this single input
         ComputationConfig config = null;
-        ComputationResult computationResult = computationAPI.performComputation(inputData, config);
+        //Pass the input data stream to the computation component
+        ComputationResult result = computationAPI.performComputation(singleInput, config);
         //computation will provide computationResult can use get method for both (collection of doubles aka the output of the computation, and the execution metric aka collection of integers aka input value )
-              
-        //map input data <"Integer delimiterOption(:) Double"> to ouput, into a collection of strings that can bez
-       
-        //collection of strings to be written to the output destination
-        List<String> outputData = Collections.emptyList();
-        //each input number has a corresponding output result, so we can iterate over the input data and map it to the output result
-        outputData = new ArrayList<>();
-        for (int i = 0; i < inputData.getData().size(); i ++) {
-            double result = computationResult.getResultValue();
-            long inputNum = computationResult.getExecutionMetric();
-            outputData.add(inputNum + (delimiters != null ? delimiters.getDelimiter() : ':') + result ).toString();
-        }
+       if(result == null){
+            return createJobResult(false);
+       }
+       //Format input and corresponding result
+       if(output.length() >0) {
+        output.append(resultDelimiter);
+
+       }
+       output.append(inputNum).append(pairDelimiter).append(result.getResultValue());
+    }   
+        //packaging fomatted output into an object
+        FormattedOutput formattedOutput = new FormattedOutput(output.toString());
+
 
         //Request data storage to write the output data to the destination
-        WriteResult writeResult = dataStorageAPI.writeOutputData(destination, outputData);
-        final boolean writeSucceeded = (writeResult != null) ? writeResult.isWriteSuccessful() : true;
-        final boolean jobSucceeded = (computationResult != null) && writeSucceeded;
-        //Return a job configuration result status back to the user
+        WriteResult writeResult = dataStorageAPI.writeOutputData(destination, formattedOutput);
+        
+        boolean success = writeResult != null && writeResult.isWriteSuccessful();
+        return createJobResult(success);
+}
+private JobConfigResult createJobResult(boolean success) {
         return new JobConfigResult() {
-            //add methods required by jobConfigResult interface
             @Override
             public boolean isSuccessful() {
-                return jobSucceeded;
+                return success;
             }
         };
     }
+
     @Override
     public JobConfigResult configureJobDefault(InputSource source, OutputDestination destination) {
         //delegate default configuration to the main configJob method with null delimiters

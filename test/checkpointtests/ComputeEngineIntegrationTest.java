@@ -38,12 +38,14 @@ public class ComputeEngineIntegrationTest {
         assertNotNull(writtenOutputs, "Written outputs should not be null.");
         assertFalse(writtenOutputs.isEmpty(), "Written outputs should not be empty.");
 
-        for (String entry : writtenOutputs) {
-            int parsedValue = Integer.parseInt(entry.trim());
-            assertTrue(
-                parsedValue >= 0 && parsedValue <= 400, "Expected scaled pi estimate in [0, 400], but got: " + parsedValue);
-            System.out.println("Output written to destination: " + parsedValue);
-        }
+        String output = writtenOutputs.get(0);
+        assertTrue(output.contains("1:"));
+        assertTrue(output.contains("10:"));
+        assertTrue(output.contains("25:"));
+
+        System.out.println("Output written to destination: " + output);
+
+   
 
         //verify componenets can execute even if computation returns null/fails for now
         //bc computation isn't implemented yet, this will fail or return null

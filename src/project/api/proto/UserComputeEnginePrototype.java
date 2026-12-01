@@ -1,4 +1,4 @@
-package project.api.proto;
+/*package project.api.proto;
 import project.annotations.NetworkAPIPrototype;
 import project.api.DelimiterOptions;
 import project.api.InputSource;
@@ -22,4 +22,4 @@ public class UserComputeEnginePrototype {
         JobConfigResult defaultDel = api.configureJobDefault(source, destination);
         
     }
-}
+}*/
