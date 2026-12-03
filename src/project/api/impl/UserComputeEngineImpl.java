@@ -41,7 +41,7 @@ public class UserComputeEngineImpl implements UserComputeEngineAPI {
 
         // Build formatted output
         StringBuilder output = new StringBuilder();
-       if (inputData == null || inputData.getData() == null || inputData.getData().isEmpty()) {
+       if (inputData == null || inputData.getData() == null || inputData.getData().isEmpty() || !inputData.isSuccessful()) {
             return createJobResult(false);
         } 
         //process each input number independently
