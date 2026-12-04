@@ -81,7 +81,8 @@ public class UserComputeEngineImpl implements UserComputeEngineAPI {
             return createJobResult(false);//prevent writing when computation fails
         }
         boolean success = writeResult != null && writeResult.isWriteSuccessful();
-        return createJobResult(success);}
+        return createJobResult(success);
+    }
        
 private JobConfigResult createJobResult(boolean success) {
         return new JobConfigResult() {
