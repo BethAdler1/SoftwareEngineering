@@ -99,7 +99,7 @@ public class DataStorageImpl implements DataStorageAPI {
                 success = false;
             }
         
-
+        }
         final boolean finalSuccess = success;
         // Return a WriteResult implementation indicating the status
         return new WriteResult() {
@@ -109,4 +109,4 @@ public class DataStorageImpl implements DataStorageAPI {
             }
         };
     }
-}
+    }
