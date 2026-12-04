@@ -14,7 +14,29 @@ public class ComputationImpl implements ComputationAPI {
     @Override
     public ComputationResult performComputation(DataStream inputData, ComputationConfig config) {
         // Extract N number of trials from the data stream
-        final int n = retrieveTrialCount(inputData);
+        final int n;
+        try {
+            n = retrieveTrialCount(inputData);
+        } catch (IllegalArgumentException e) {
+            // Return a failed ComputationResult if the input is invalid
+            return new ComputationResult() {
+                @Override
+                public double getResultValue() {
+                    return 0.0;
+                }
+
+                @Override
+                public Integer getInputValue() {
+                    return null; // Indicate that the input was invalid
+                }
+
+                @Override
+                public boolean isSuccessful() {
+                    return false; // Indicate failure
+                }
+            };
+
+        }
           
         // Run the Monte Carlo simulation trials
         long pointsInsideCircle = 0;
@@ -44,7 +66,11 @@ public class ComputationImpl implements ComputationAPI {
             public Integer getInputValue() {
                 return n; 
             }
-        
+
+            @Override
+            public boolean isSuccessful() {
+                return true; // Computation is successful if it completes without errors
+            }
         };
 
     }
