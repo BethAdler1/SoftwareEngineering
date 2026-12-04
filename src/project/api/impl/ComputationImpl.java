@@ -9,18 +9,12 @@ import project.api.DataStream;
 
 public class ComputationImpl implements ComputationAPI {
     
+    private static final int DEFAULT_TRIALS = 1_000_000;
+
     @Override
     public ComputationResult performComputation(DataStream inputData, ComputationConfig config) {
         // Extract N number of trials from the data stream
-        try {
-            if (inputData == null || inputData.getData() == null || inputData.getData().isEmpty()) {
-                throw new IllegalArgumentException("Input data stream is empty or null.");
-            }
-
-
-        List<Integer> data = inputData.getData();
-
-        final int n = (data != null && !data.isEmpty()) ? data.get(0) : 1000000; // Use the first integer from the stream if available, otherwise default to 1,000,000{
+        final int n = retrieveTrialCount(inputData);
           
         // Run the Monte Carlo simulation trials
         long pointsInsideCircle = 0;
@@ -37,7 +31,7 @@ public class ComputationImpl implements ComputationAPI {
             }
         }
         //Estimate Pi using the ratio formula
-        double estimatedPi = (n > 0) ? 4.0 * ((double) pointsInsideCircle / n) : 0.0;
+        final double estimatedPi = (n > 0) ? 4.0 * ((double) pointsInsideCircle / n) : 0.0;
 
         //Return the result object
         return new ComputationResult() {
@@ -52,9 +46,20 @@ public class ComputationImpl implements ComputationAPI {
             }
         
         };
-    
-        } catch (RuntimeException e) {
-            throw new IllegalArgumentException("Error accessing input data: " + e.getMessage());
+
+    }
+    private int retrieveTrialCount(DataStream inputData) {
+        if (inputData == null ){
+            return DEFAULT_TRIALS; // Use default if no data is provided
         }
+        List<Integer> data = inputData.getData();
+        if (data == null || data.isEmpty()) {
+            return DEFAULT_TRIALS; // Use default if no data is provided
+        }
+        Integer first = data.get(0);
+        if (first == null || first <= 0) {
+            throw new IllegalArgumentException("Trial count must be a positive integer.");
+        }
+        return first;
     }
 }
