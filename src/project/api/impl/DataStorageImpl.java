@@ -21,7 +21,10 @@ public class DataStorageImpl implements DataStorageAPI {
     
     @Override
     public DataStream readInputData(InputSource source) {
-      
+      if (source == null) {
+            return createFailedDataStream("Input source is null.");
+        }
+
         if (!(source instanceof FileInputSource)) {
             return createFailedDataStream("Invalid input source.");
         }
