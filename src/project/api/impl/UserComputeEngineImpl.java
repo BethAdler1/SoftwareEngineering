@@ -27,7 +27,8 @@ public class UserComputeEngineImpl implements UserComputeEngineAPI {
 
     @Override
     public JobConfigResult configureJob(InputSource source, OutputDestination destination, DelimiterOptions delimiters) {
-        
+
+          
         //Request processAPI (dataStorageAPI) to read input data from the source
         //Read all input numbers
         DataStream inputData = dataStorageAPI.readInputData(source);
@@ -42,7 +43,7 @@ public class UserComputeEngineImpl implements UserComputeEngineAPI {
         // Build formatted output
         StringBuilder output = new StringBuilder();
        if (inputData == null || inputData.getData() == null || inputData.getData().isEmpty() || !inputData.isSuccessful()) {
-            return createJobResult(false);
+            return createJobResult(false);//prevent computationfrom running when reading fails
         } 
         //process each input number independently
         for (Integer inputNum : inputData.getData()) {
@@ -59,7 +60,7 @@ public class UserComputeEngineImpl implements UserComputeEngineAPI {
         ComputationResult result = computationAPI.performComputation(singleInput, config);
         //computation will provide computationResult can use get method for both (collection of doubles aka the output of the computation, and the execution metric aka collection of integers aka input value )
        if(result == null){
-            return createJobResult(false);
+            return createJobResult(false);//prevent writing when computation fails
        }
        //Format input and corresponding result
        if(output.length() >0) {
@@ -75,9 +76,13 @@ public class UserComputeEngineImpl implements UserComputeEngineAPI {
         //Request data storage to write the output data to the destination
         WriteResult writeResult = dataStorageAPI.writeOutputData(destination, formattedOutput);
         
+        if(writeResult == null){ // if writing fials return unsuccessful config
+            System.out.println("writing computation to destination failed");
+            return createJobResult(false);//prevent writing when computation fails
+        }
         boolean success = writeResult != null && writeResult.isWriteSuccessful();
-        return createJobResult(success);
-}
+        return createJobResult(success);}
+       
 private JobConfigResult createJobResult(boolean success) {
         return new JobConfigResult() {
             @Override

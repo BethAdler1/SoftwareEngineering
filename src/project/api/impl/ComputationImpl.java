@@ -12,8 +12,14 @@ public class ComputationImpl implements ComputationAPI {
     @Override
     public ComputationResult performComputation(DataStream inputData, ComputationConfig config) {
         // Extract N number of trials from the data stream
-        
+        try {
+            if (inputData == null || inputData.getData() == null || inputData.getData().isEmpty()) {
+                throw new IllegalArgumentException("Input data stream is empty or null.");
+            }
+
+
         List<Integer> data = inputData.getData();
+
         final int n = (data != null && !data.isEmpty()) ? data.get(0) : 1000000; // Use the first integer from the stream if available, otherwise default to 1,000,000{
           
         // Run the Monte Carlo simulation trials
@@ -44,6 +50,11 @@ public class ComputationImpl implements ComputationAPI {
             public Integer getInputValue() {
                 return n; 
             }
+        
         };
+    
+        } catch (RuntimeException e) {
+            throw new IllegalArgumentException("Error accessing input data: " + e.getMessage());
+        }
     }
 }

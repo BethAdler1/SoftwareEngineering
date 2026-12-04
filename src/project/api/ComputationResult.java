@@ -6,4 +6,5 @@ public interface ComputationResult {
 
     //get the input value 
     Integer getInputValue();
+
 }
