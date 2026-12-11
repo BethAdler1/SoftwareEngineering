@@ -13,34 +13,15 @@ public class ComputationImpl implements ComputationAPI {
 
     @Override
     public ComputationResult performComputation(DataStream inputData, ComputationConfig config) {
-        // Extract N number of trials from the data stream
-        final int n;
+        
         try {
-            n = retrieveTrialCount(inputData);
-        } catch (IllegalArgumentException e) {
-            // Return a failed ComputationResult if the input is invalid
-            return new ComputationResult() {
-                @Override
-                public double getResultValue() {
-                    return 0.0;
-                }
-
-                @Override
-                public Integer getInputValue() {
-                    return null; // Indicate that the input was invalid
-                }
-
-                @Override
-                public boolean isSuccessful() {
-                    return false; // Indicate failure
-                }
-            };
-
-        }
+            //ComputationConfig is currently unused placeholder, the computation does not use it so ComputationConfig does not need to be validated
+        // Extract N number of trials from the data stream
+            final int n = retrieveTrialCount(inputData);       
           
         // Run the Monte Carlo simulation trials
         long pointsInsideCircle = 0;
-        Random random = new Random();
+        Random random = new Random(12345L);
 
         for (int i = 0; i < n; i++) {
             //generate random coordinates for x, y within the 1 x 1 square [0,1)]
@@ -73,7 +54,14 @@ public class ComputationImpl implements ComputationAPI {
             }
         };
 
+    } catch (IllegalArgumentException e){
+        //invalid trail counts 
+        return createFailedResult();
+
+    } catch (RuntimeException e) {
+        return createFailedResult();
     }
+}
     private int retrieveTrialCount(DataStream inputData) {
         if (inputData == null ){
             return DEFAULT_TRIALS; // Use default if no data is provided
@@ -88,4 +76,24 @@ public class ComputationImpl implements ComputationAPI {
         }
         return first;
     }
+    private ComputationResult createFailedResult() {
+                    // Return a failed ComputationResult if the input is invalid
+            return new ComputationResult() {
+                @Override
+                public double getResultValue() {
+                    return 0.0;
+                }
+
+                @Override
+                public Integer getInputValue() {
+                    return null; // Indicate that the input was invalid
+                }
+
+                @Override
+                public boolean isSuccessful() {
+                    return false; // Indicate failure
+                }
+            };
+    }
+    
 }

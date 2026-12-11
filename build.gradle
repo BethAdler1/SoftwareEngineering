@@ -40,3 +40,8 @@ test {
 		excludeTestsMatching "checkpointtests.Checkpoint3TestSuite"
 	}
 }
+tasks.test {
+    testLogging {
+        showStandardStreams = true
+    }
+}

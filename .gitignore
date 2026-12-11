@@ -10,3 +10,6 @@ bin
 *.class
 manualTestInput.txt
 manualTestOutput.txt
+# Temporary output files from TestMultiUser
+testMultiUser.compareMultiAndSingleThreaded.test.singleThreadOut.tmp*
+testMultiUser.compareMultiAndSingleThreaded.test.multiThreadOut.tmp*
