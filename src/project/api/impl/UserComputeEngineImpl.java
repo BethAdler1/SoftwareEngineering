@@ -25,6 +25,13 @@ public class UserComputeEngineImpl implements UserComputeEngineAPI {
         this.dataStorageAPI = Objects.requireNonNull(dataStorageAPI);
         this.computationAPI = Objects.requireNonNull(computationAPI);
     }
+    protected DataStorageAPI getDataStorageAPI() {
+        return dataStorageAPI;
+    }
+
+    protected ComputationAPI getComputationAPI() {
+        return computationAPI;
+    }
 
     @Override
     public JobConfigResult configureJob(InputSource source, OutputDestination destination, DelimiterOptions delimiters) {
