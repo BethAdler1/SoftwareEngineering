@@ -9,12 +9,34 @@ import project.api.DataStream;
 
 public class ComputationImpl implements ComputationAPI {
     
+    private static final int DEFAULT_TRIALS = 1_000_000;
+
     @Override
     public ComputationResult performComputation(DataStream inputData, ComputationConfig config) {
         // Extract N number of trials from the data stream
-        
-        List<Integer> data = inputData.getData();
-        final int n = (data != null && !data.isEmpty()) ? data.get(0) : 1000000; // Use the first integer from the stream if available, otherwise default to 1,000,000{
+        final int n;
+        try {
+            n = retrieveTrialCount(inputData);
+        } catch (IllegalArgumentException e) {
+            // Return a failed ComputationResult if the input is invalid
+            return new ComputationResult() {
+                @Override
+                public double getResultValue() {
+                    return 0.0;
+                }
+
+                @Override
+                public Integer getInputValue() {
+                    return null; // Indicate that the input was invalid
+                }
+
+                @Override
+                public boolean isSuccessful() {
+                    return false; // Indicate failure
+                }
+            };
+
+        }
           
         // Run the Monte Carlo simulation trials
         long pointsInsideCircle = 0;
@@ -31,7 +53,7 @@ public class ComputationImpl implements ComputationAPI {
             }
         }
         //Estimate Pi using the ratio formula
-        double estimatedPi = (n > 0) ? 4.0 * ((double) pointsInsideCircle / n) : 0.0;
+        final double estimatedPi = (n > 0) ? 4.0 * ((double) pointsInsideCircle / n) : 0.0;
 
         //Return the result object
         return new ComputationResult() {
@@ -44,6 +66,26 @@ public class ComputationImpl implements ComputationAPI {
             public Integer getInputValue() {
                 return n; 
             }
+
+            @Override
+            public boolean isSuccessful() {
+                return true; // Computation is successful if it completes without errors
+            }
         };
+
+    }
+    private int retrieveTrialCount(DataStream inputData) {
+        if (inputData == null ){
+            return DEFAULT_TRIALS; // Use default if no data is provided
+        }
+        List<Integer> data = inputData.getData();
+        if (data == null || data.isEmpty()) {
+            return DEFAULT_TRIALS; // Use default if no data is provided
+        }
+        Integer first = data.get(0);
+        if (first == null || first <= 0) {
+            throw new IllegalArgumentException("Trial count must be a positive integer.");
+        }
+        return first;
     }
 }

@@ -21,15 +21,18 @@ public class DataStorageImpl implements DataStorageAPI {
     
     @Override
     public DataStream readInputData(InputSource source) {
-      
-  
-     
+      if (source == null) {
+            return createFailedDataStream("Input source is null.");
+        }
 
-        if (source instanceof FileInputSource) {
-            Path path = ((FileInputSource) source).getFilePath();
-            try {
+        if (!(source instanceof FileInputSource)) {
+            return createFailedDataStream("Invalid input source.");
+        }
+            try{
+
+            Path path = ((FileInputSource) source).getFilePath(); //potential IOexception checked, source or path access could have NullPointerException runtime
                 // Read all lines from the file
-                List<String> lines = Files.readAllLines(path);
+                List<String> lines = Files.readAllLines(path); //potential IOexception checked
                 List<Integer> numbers = new ArrayList<>();
 
                 for (String line : lines) {
@@ -37,7 +40,7 @@ public class DataStorageImpl implements DataStorageAPI {
                     String[] tokens = line.split("[,\\s]+");
                     for (String token : tokens) {
                         if (!token.isBlank()) {
-                            numbers.add(Integer.parseInt(token.trim()));
+                            numbers.add(Integer.parseInt(token.trim()));//potential numberFormatException runtime
                         }
                     }
                 }
@@ -50,17 +53,29 @@ public class DataStorageImpl implements DataStorageAPI {
                         return resultNumbers;
                     }
                 };
-            } catch (IOException | NumberFormatException e) {
+            } catch (IOException e){
+                return createFailedDataStream("Unable to read input file: " + e.getMessage());
+            } catch (RuntimeException e) {
+                return createFailedDataStream("Error processing input data: " + e.getMessage());
                 // Log or handle reading error gracefully
-                e.printStackTrace();
+          
             }
         }
 
         // Fallback for empty or unrecognized input sources
+        private DataStream createFailedDataStream(String errorMessage) {
         return new DataStream() {
             @Override
             public List<Integer> getData() {
                 return Collections.emptyList();
+            }
+            @Override
+            public boolean isSuccessful() {
+                return false;
+            }
+            @Override
+            public String getErrorMessage() {
+                return errorMessage;
             }
         };
     }
@@ -69,21 +84,25 @@ public class DataStorageImpl implements DataStorageAPI {
     boolean success = false;
 
         if (destination instanceof FileOutputDestination && data != null) {
+       
+       
             Path path = ((FileOutputDestination) destination).getFilePath();
           
 
             try {
                 // Ensure parent directories exist and write lines to file
                 if (path.getParent() != null) {
-                    Files.createDirectories(path.getParent());
+                    Files.createDirectories(path.getParent()); //potential IOexception checked
                 }
-                Files.writeString(path, data.getContent());
+                Files.writeString(path, data.getContent()); //potential IOexception checked
                 success = true;
             } catch (IOException e) {
-                e.printStackTrace();
+               success = false;
+            } catch (RuntimeException e) {
+                success = false;
             }
+        
         }
-
         final boolean finalSuccess = success;
         // Return a WriteResult implementation indicating the status
         return new WriteResult() {
@@ -93,4 +112,4 @@ public class DataStorageImpl implements DataStorageAPI {
             }
         };
     }
-}
+    }
