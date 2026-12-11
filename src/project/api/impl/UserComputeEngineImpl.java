@@ -59,7 +59,7 @@ public class UserComputeEngineImpl implements UserComputeEngineAPI {
         //Pass the input data stream to the computation component
         ComputationResult result = computationAPI.performComputation(singleInput, config);
         //computation will provide computationResult can use get method for both (collection of doubles aka the output of the computation, and the execution metric aka collection of integers aka input value )
-       if(result == null){
+       if(result == null || !result.isSuccessful()) {
             return createJobResult(false);//prevent writing when computation fails
        }
        //Format input and corresponding result
