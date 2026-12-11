@@ -21,7 +21,7 @@ public class ComputationImpl implements ComputationAPI {
           
         // Run the Monte Carlo simulation trials
         long pointsInsideCircle = 0;
-        Random random = new Random();
+        Random random = new Random(12345L);
 
         for (int i = 0; i < n; i++) {
             //generate random coordinates for x, y within the 1 x 1 square [0,1)]
