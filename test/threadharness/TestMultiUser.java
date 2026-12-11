@@ -13,6 +13,7 @@ import project.api.DataStorageAPI;
 import project.api.ComputationAPI;
 import project.api.UserComputeEngineAPI;
 import project.api.impl.UserComputeEngineImpl;
+import project.api.impl.UserComputeEngineMultiThreadedImpl;
 import project.api.impl.DataStorageImpl;
 import project.api.impl.ComputationImpl;
 
@@ -34,7 +35,7 @@ public class TestMultiUser {
 		// that the user will make requests to
 		ComputationAPI computationEngine = new ComputationImpl();
 		// Store it in the 'coordinator' instance variable
-		coordinator = new UserComputeEngineImpl(dataStorage, computationEngine);
+		coordinator = new UserComputeEngineMultiThreadedImpl(dataStorage, computationEngine);
 	}
 
 	@Test
