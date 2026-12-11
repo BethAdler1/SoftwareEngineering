@@ -13,6 +13,7 @@ import project.api.JobConfigResult;
 import project.api.OutputDestination;
 import project.api.UserComputeEngineAPI;
 import project.api.WriteResult;
+import java.util.Objects;
 //network API implementation
 public class UserComputeEngineImpl implements UserComputeEngineAPI {
 
@@ -21,17 +22,27 @@ public class UserComputeEngineImpl implements UserComputeEngineAPI {
     
     //explicit constructor wiring the dependencies
     public UserComputeEngineImpl(DataStorageAPI dataStorageAPI, ComputationAPI computationAPI) {
-        this.dataStorageAPI = dataStorageAPI;
-        this.computationAPI = computationAPI;
+        this.dataStorageAPI = Objects.requireNonNull(dataStorageAPI);
+        this.computationAPI = Objects.requireNonNull(computationAPI);
     }
 
     @Override
     public JobConfigResult configureJob(InputSource source, OutputDestination destination, DelimiterOptions delimiters) {
-
-          
+        //Validate required params before starting job
+        if (source == null || destination == null){
+            return createJobResult(false);
+        }
+        try {  
         //Request processAPI (dataStorageAPI) to read input data from the source
         //Read all input numbers
         DataStream inputData = dataStorageAPI.readInputData(source);
+       
+        //stop if reading failed or returned invalid data
+        if (inputData == null || inputData.getData() == null || inputData.getData().isEmpty() || !inputData.isSuccessful()) {
+              System.out.println("DEBUG: Input validation failed.");
+            return createJobResult(false);//prevent computationfrom running when reading fails
+        } 
+        List<Integer> inputNumbers = inputData.getData();
 
         //Determine delimiters
         char pairDelimiter = (delimiters != null)
@@ -42,11 +53,16 @@ public class UserComputeEngineImpl implements UserComputeEngineAPI {
 
         // Build formatted output
         StringBuilder output = new StringBuilder();
-       if (inputData == null || inputData.getData() == null || inputData.getData().isEmpty() || !inputData.isSuccessful()) {
-            return createJobResult(false);//prevent computationfrom running when reading fails
-        } 
+
+
+
         //process each input number independently
-        for (Integer inputNum : inputData.getData()) {
+        for (Integer inputNum : inputNumbers) {
+
+            if(inputNum == null) {
+                return createJobResult(false);
+            }
+
             //datastream containing just this input
             DataStream singleInput = new DataStream() {
                 @Override
@@ -54,12 +70,14 @@ public class UserComputeEngineImpl implements UserComputeEngineAPI {
                     return List.of(inputNum);
                 }
             };
-            //perform computationon this single input
+            //ComputationConfig is currently an unused placeholder, no configuration values are consumed, so there is nothing to validate
         ComputationConfig config = null;
         //Pass the input data stream to the computation component
         ComputationResult result = computationAPI.performComputation(singleInput, config);
         //computation will provide computationResult can use get method for both (collection of doubles aka the output of the computation, and the execution metric aka collection of integers aka input value )
-       if(result == null || !result.isSuccessful()) {
+       
+        if(result == null || !result.isSuccessful()) {
+             System.out.println("DEBUG: Computation failed for input: " + inputNum);
             return createJobResult(false);//prevent writing when computation fails
        }
        //Format input and corresponding result
@@ -76,13 +94,18 @@ public class UserComputeEngineImpl implements UserComputeEngineAPI {
         //Request data storage to write the output data to the destination
         WriteResult writeResult = dataStorageAPI.writeOutputData(destination, formattedOutput);
         
-        if(writeResult == null){ // if writing fials return unsuccessful config
-            System.out.println("writing computation to destination failed");
+        if(writeResult == null || !writeResult.isWriteSuccessful()){ // if writing fials return unsuccessful config
+            System.out.println("DEBUG: Write failed.");
             return createJobResult(false);//prevent writing when computation fails
         }
-        boolean success = writeResult != null && writeResult.isWriteSuccessful();
-        return createJobResult(success);
+        return createJobResult(true);
+
+    } catch (RuntimeException e) {
+        e.printStackTrace();
+        //prevent unexpected runtime exceptions from escaping the network API boundary
+        return createJobResult(false);
     }
+}
        
 private JobConfigResult createJobResult(boolean success) {
         return new JobConfigResult() {
