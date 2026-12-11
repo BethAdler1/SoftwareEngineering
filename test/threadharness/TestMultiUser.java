@@ -21,7 +21,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 public class TestMultiUser {
-	
+
+
 	// change the type of this variable to the name you're using for your @NetworkAPI
 	// interface
 	private UserComputeEngineAPI coordinator;
@@ -49,7 +50,7 @@ public class TestMultiUser {
 		for (int i = 0; i < nThreads; i++) {
 			File singleThreadedOut = 
 					new File(singleThreadFilePrefix + i);
-			singleThreadedOut.deleteOnExit();
+			//singleThreadedOut.deleteOnExit();
 			testUsers.get(i).run(singleThreadedOut.getCanonicalPath());
 		}
 		
@@ -60,7 +61,7 @@ public class TestMultiUser {
 		for (int i = 0; i < nThreads; i++) {
 			File multiThreadedOut = 
 					new File(multiThreadFilePrefix + i);
-			multiThreadedOut.deleteOnExit();
+		//	multiThreadedOut.deleteOnExit();
 			String multiThreadOutputPath = multiThreadedOut.getCanonicalPath();
 			TestUser testUser = testUsers.get(i);
 			results.add(threadPool.submit(() -> testUser.run(multiThreadOutputPath)));
@@ -84,11 +85,51 @@ public class TestMultiUser {
 
 	private List<String> loadAllOutput(String prefix, int nThreads) throws IOException {
 		List<String> result = new ArrayList<>();
+
+
+    List<Integer> expectedInputs = List.of(1, 15, 10, 5, 2, 3, 8);
+
 		for (int i = 0; i < nThreads; i++) {
-			File multiThreadedOut = 
-					new File(prefix + i);
-			result.addAll(Files.readAllLines(multiThreadedOut.toPath()));
+			File outputFile = new File(prefix + i);
+						
+        // Verify that the output file was actually created
+        Assertions.assertTrue(outputFile.exists(),
+                "Output file was not created: " + outputFile.getAbsolutePath());
+
+        List<String> outputLines = Files.readAllLines(outputFile.toPath());
+
+        // Verify that the file contains computation results.
+        Assertions.assertFalse(outputLines.isEmpty(), "Output file is empty: " + outputFile);
+
+        Assertions.assertEquals(1, outputLines.size(),
+                "Expected one line of formatted output.");
+
+        String output = outputLines.get(0);
+        String[] pairs = output.split(";");
+
+        // Verify that all seven input/result pairs were written.
+        Assertions.assertEquals(expectedInputs.size(), pairs.length,
+                "Incorrect number of input/result pairs.");
+
+        for (int j = 0; j < pairs.length; j++) {
+            String[] parts = pairs[j].split(":", 2);
+
+            Assertions.assertEquals(2, parts.length,
+                    "Invalid input/result format: " + pairs[j]);
+
+            int input = Integer.parseInt(parts[0]);
+            double computationResult = Double.parseDouble(parts[1]);
+
+            Assertions.assertEquals(expectedInputs.get(j).intValue(), input);
+
+            Assertions.assertTrue(Double.isFinite(computationResult));	
 		}
+		    System.out.println("Verified output file: " + outputFile.getAbsolutePath());
+        	System.out.println("Contents: " + output);
+
+        result.addAll(outputLines);
+	}
+
 		return result;
 	}
 
