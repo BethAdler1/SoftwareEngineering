@@ -72,3 +72,25 @@ protobuf {
         }
     }
 }
+
+tasks.register('runDataStoreServer', JavaExec) {
+    group = 'application'
+    description = 'Runs the data store gRPC server'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'project.api.server.DataStoreServer'
+}
+
+tasks.register('runComputeEngineServer', JavaExec) {
+    group = 'application'
+    description = 'Runs the compute engine gRPC server'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'project.api.server.ComputeEngineServer'
+}
+
+tasks.register('runComputeEngineClient', JavaExec) {
+    group = 'application'
+    description = 'Runs the compute engine CLI client'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'project.client.ComputeEngineClient'
+    standardInput = System.in
+}
