@@ -7,7 +7,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-
+import project.api.InMemoryInputSource;
 import project.api.FormattedOutput;
 import project.api.DataStorageAPI;
 import project.api.DataStream;
@@ -24,7 +24,20 @@ public class DataStorageImpl implements DataStorageAPI {
       if (source == null) {
             return createFailedDataStream("Input source is null.");
         }
+    // Handle typed-in numbers
+        if (source instanceof InMemoryInputSource) {
+            List<Integer> numbers =
+                ((InMemoryInputSource) source).getNumbers();
 
+            return new DataStream() {
+                @Override
+                public List<Integer> getData() {
+                    return numbers;
+                }
+            };
+        }
+
+        //handle file input
         if (!(source instanceof FileInputSource)) {
             return createFailedDataStream("Invalid input source.");
         }
