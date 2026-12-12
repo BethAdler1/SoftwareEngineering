@@ -1,0 +1,32 @@
+
+syntax = "proto3";
+
+option java_multiple_files = true;
+option java_package = "project.api.grpc";
+option java_outer_classname = "ComputeEngineProto";
+
+service ComputeEngineService {
+  rpc SubmitJob (ComputeJobRequest) returns (ComputeJobResponse);
+}
+
+message ComputeJobRequest {
+  // true means the client is providing a file path.
+  // false means the client is providing typed-in numbers.
+  bool use_file_input = 1;
+
+  string input_file_path = 2;
+
+  repeated int32 input_numbers = 3;
+
+  string output_file_path = 4;
+
+  // Optional delimiter settings.
+  // Empty strings mean use the defaults.
+  string pair_delimiter = 5;
+  string result_delimiter = 6;
+}
+
+message ComputeJobResponse {
+  bool successful = 1;
+  string message = 2;
+}

@@ -1,0 +1,33 @@
+
+syntax = "proto3";
+
+option java_multiple_files = true;
+option java_package = "project.api.grpc";
+option java_outer_classname = "DataStoreProto";
+
+service DataStoreService {
+  rpc ReadInput (ReadInputRequest) returns (ReadInputResponse);
+  rpc WriteOutput (WriteOutputRequest) returns (WriteOutputResponse);
+}
+
+message ReadInputRequest {
+  bool use_file_input = 1;
+  string input_file_path = 2;
+  repeated int32 input_numbers = 3;
+}
+
+message ReadInputResponse {
+  bool successful = 1;
+  string error_message = 2;
+  repeated int32 numbers = 3;
+}
+
+message WriteOutputRequest {
+  string output_file_path = 1;
+  string content = 2;
+}
+
+message WriteOutputResponse {
+  bool successful = 1;
+  string error_message = 2;
+}
